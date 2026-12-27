@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>账号与权限体系 · 界面原型 v4</title>
+<style>
+  :root {
+    --primary: #4E6EF2;
+    --primary-hover: #5E7BF7;
+    --primary-active: #3D5BE0;
+    --primary-soft: #F0F5FF;
+    --bg: #F5F6F7;
+    --surface: #FFFFFF;
+    --border: #E5E6EB;
+    --text-1: #1F2329;
+    --text-2: #4E5969;
+    --text-3: #86909C;
+    --text-4: #C9CDD4;
+    --success: #00B578;
+    --warning: #FF7D00;
+    --danger: #F53F3F;
+    --shadow: 0 1px 2px rgba(31,35,41,.04);
+    --radius: 8px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    color: var(--text-1);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* —— prototype switcher (not part of the product UI) —— */
+  .protobar {
+    position: sticky; top: 0; z-index: 60;
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 20px;
+    background: #1F2329; color: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  }
+  .protobar__title { font-weight: 600; font-size: 13px; letter-spacing: .5px; }
+  .protobar nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .protobar a {
+    border: 1px solid rgba(255,255,255,.25); color: #e8e9eb;
+    padding: 5px 12px; border-radius: 6px; font-size: 13px;
+  }
+  .protobar a.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* —— screen switching via :target —— */
+  .screen { display: none; }
+  .auth-screen:target { display: flex; }
+  .admin-screen:target { display: flex; }
+  /* default: show login when no hash */
+  body:not(:has(.screen:target)) #login { display: flex; }
+
+  /* —— shared —— */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 13px; color: var(--text-2); }
+  .field input, .field select {
+    height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 14px; color: var(--text-1); background: var(--surface); outline: none; width: 100%;
+  }
+  .field input:focus, .field select:focus { border-color: var(--primary); }
+  .field input.err { border-color: var(--danger); }
+  .field .err-tip { font-size: 12px; color: var(--danger); }
+  .btn {
+    height: 36px; padding: 0 16px; border: none; border-radius: var(--radius-sm);
+    font-size: 14px; cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ghost { background: var(--surface); color: var(--text-1); border: 1px solid var(--border); }
+  .btn-text { background: none; border: none; color: var(--primary); cursor: pointer; padding: 0 4px; font-size: 13px; }
+  .btn-text.danger { color: var(--danger); }
+  .link { color: var(--primary); cursor: pointer; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+  .badge.on  { background: rgba(0,181,120,.12); color: var(--success); }
+  .badge.off { background: rgba(134,144,156,.14); color: var(--text-3); }
+  .badge.del { background: rgba(245,63,63,.12); color: var(--danger); }
+
+  /* —— auth screens (login / register) —— */
+  .auth-screen { min-height: calc(100vh - 46px); align-items: center; justify-content: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 400px; padding: 32px; }
+  .auth-card h1 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .auth-card .sub { margin: 0 0 24px; font-size: 13px; color: var(--text-3); }
+  .auth-card .row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; margin: 8px 0 0; }
+  .auth-card .footer { text-align: center; font-size: 13px; color: var(--text-3); margin-top: 16px; }
+  .cascader { display: flex; gap: 8px; }
+  .cascader select { flex: 1; }
+
+  /* —— admin screens —— */
+  .admin-screen { min-height: calc(100vh - 46px); }
+  .aside {
+    width: 220px; background: var(--surface); border-right: 1px solid var(--border);
+    padding: 16px 12px; flex-shrink: 0;
+  }
+  .aside .logo { font-weight: 700; color: var(--primary); padding: 8px 12px 20px; font-size: 16px; }
+  .aside .menu-group { margin-bottom: 4px; }
+  .aside .menu-parent { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; color: var(--text-1); cursor: pointer; }
+  .aside .menu-parent .arrow { font-size: 12px; color: var(--text-3); transition: transform .2s; }
+  .aside .menu-group.open .menu-parent .arrow { transform: rotate(180deg); }
+  .aside .menu-children { display: none; padding-left: 8px; }
+  .aside .menu-group.open .menu-children { display: block; }
+  .aside .menu-item { display: block; padding: 8px 12px; border-radius: var(--radius-sm); font-size: 14px; color: var(--text-2); margin-bottom: 2px; }
+  .aside .menu-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+  .main { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; }
+  .page-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+  .toolbar { display: flex; align-items: center; gap: 12px; }
+  .toolbar input { height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); width: 240px; outline: none; }
+  .l3-bar { display: flex; justify-content: flex-end; gap: 4px; border-bottom: 1px solid var(--border); }
+  .l3-tab { padding: 8px 16px; font-size: 14px; color: var(--text-2); border-bottom: 2px solid transparent; }
+  .l3-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+  .table { width: 100%; border-collapse: collapse; background: var(--surface); }
+  .table th { background: #F7F8FA; color: var(--text-2); font-weight: 500; text-align: left; padding: 12px 16px; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .table td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-1); }
+  .table tr:hover td { background: var(--primary-soft); }
+  .table .ops { white-space: nowrap; }
+  .table .tag { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; background: var(--primary-soft); color: var(--primary); margin-right: 4px; }
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; color: var(--text-3); font-size: 13px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .pager span { padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); }
+  .hint { color: var(--text-3); font-size: 13px; }
+
+  /* —— dialog —— */
+  .dialog { position: fixed; inset: 0; background: rgba(31,35,41,.45); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .dialog.show { display: flex; }
+  .dialog .panel { width: 460px; background: var(--surface); border-radius: var(--radius); padding: 24px; box-shadow: 0 8px 24px rgba(31,35,41,.18); }
+  .dialog .panel h3 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  .dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .perm-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .perm-group label { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; }
+  .perm-group input { accent-color: var(--primary); }
+</style>
+</head>
+<body>
+
+<div class="protobar">
+  <span class="protobar__title">账号与权限体系 · 原型 v4</span>
+  <nav>
+    <a href="#login" data-nav="login">登录</a>
+    <a href="#register" data-nav="register">注册</a>
+    <a href="#users" data-nav="users">用户管理</a>
+    <a href="#roles" data-nav="roles">角色管理</a>
+    <a href="#perms" data-nav="perms">权限点管理</a>
+  </nav>
+</div>
+
+<!-- ============ 登录 ============ -->
+<section class="screen auth-screen" id="login">
+  <div class="card auth-card">
+    <h1>登录</h1>
+    <p class="sub">欢迎回来，登录后继续使用宠物社区</p>
+    <div class="field">
+      <label>用户名</label>
+      <input value="admin" placeholder="请输入用户名">
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input type="password" value="123456" placeholder="请输入密码">
+      <div class="err-tip">用户名或密码错误（演示：默认展示失败态）</div>
+    </div>
+    <a class="btn btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%" href="#users">登录</a>
+    <div class="row">
+      <span></span>
+      <a class="link" href="#register">没有账号？去注册</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 注册 ============ -->
+<section class="screen auth-screen" id="register">
+  <div class="card auth-card">
+    <h1>注册</h1>
+    <p class="sub">注册即生效，自动成为普通用户</p>
+    <div class="field">
+      <label>用户名</label>
+      <input placeholder="请输入用户名">
+      <div class="err-tip">用户名已被占用</div>
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input type="password" placeholder="长度 ≥8，含字母和数字">
+    </div>
+    <div class="field">
+      <label>昵称</label>
+      <input placeholder="请输入昵称">
+    </div>
+    <div class="field">
+      <label>所在地区（必填）</label>
+      <div class="cascader">
+        <select><option>省</option><option>广东省</option><option>浙江省</option></select>
+        <select><option>市</option><option>深圳市</option><option>广州市</option></select>
+        <select><option>区</option><option>南山区</option><option>福田区</option></select>
+      </div>
+    </div>
+    <a class="btn btn-primary" style="display:flex;align-items:center;justify-content:center;width:100%" href="#login">注册</a>
+    <div class="row">
+      <span></span>
+      <a class="link" href="#login">已有账号？去登录</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 用户管理 ============ -->
+<section class="screen admin-screen" id="users">
+  <aside class="aside">
+    <div class="logo">🐾 Pets AI</div>
+    <div class="menu-group open">
+      <div class="menu-parent" onclick="this.parentElement.classList.toggle('open')">系统配置 <span class="arrow">▾</span></div>
+      <div class="menu-children">
+        <a class="menu-item" data-nav="users" href="#users">用户管理</a>
+        <a class="menu-item" data-nav="roles perms" href="#roles">权限管理</a>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="page-head">
+      <h2>用户管理</h2>
+      <div class="toolbar">
+        <input placeholder="搜索用户名 / 昵称">
+        <button class="btn btn-primary" onclick="openDlg('dlg-user')">+ 新建用户</button>
+      </div>
+    </div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>用户名</th><th>昵称</th><th>省市区</th><th>角色</th><th>状态</th><th style="width:210px">操作</th></tr></thead>
+        <tbody>
+          <tr><td>admin</td><td>管理员</td><td>广东省 · 深圳市 · 南山区</td><td><span class="tag">admin</span></td><td><span class="badge on">启用</span></td>
+            <td class="ops"><button class="btn-text" onclick="openDlg('dlg-user')">编辑</button><button class="btn-text">重置密码</button><button class="btn-text">禁用</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td>zhangsan</td><td>张三</td><td>浙江省 · 杭州市 · 西湖区</td><td><span class="tag">user</span></td><td><span class="badge on">启用</span></td>
+            <td class="ops"><button class="btn-text" onclick="openDlg('dlg-user')">编辑</button><button class="btn-text">重置密码</button><button class="btn-text">禁用</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td>lisi</td><td>李四</td><td>广东省 · 广州市 · 天河区</td><td><span class="tag">user</span></td><td><span class="badge off">禁用</span></td>
+            <td class="ops"><button class="btn-text" onclick="openDlg('dlg-user')">编辑</button><button class="btn-text">重置密码</button><button class="btn-text">启用</button><button class="btn-text danger">删除</button></td></tr>
+        </tbody>
+      </table>
+      <div class="pager"><span>共 3 条</span><span>‹</span><span style="background:var(--primary);color:#fff">1</span><span>›</span></div>
+    </div>
+    <p class="hint">提示：内置 admin 不可禁用 / 删除 / 降权；删除为软删除（保留数据、不可恢复）；禁用态可编辑，软删除态不可编辑。</p>
+  </div>
+</section>
+
+<!-- ============ 角色管理 ============ -->
+<section class="screen admin-screen" id="roles">
+  <aside class="aside">
+    <div class="logo">🐾 Pets AI</div>
+    <div class="menu-group open">
+      <div class="menu-parent" onclick="this.parentElement.classList.toggle('open')">系统配置 <span class="arrow">▾</span></div>
+      <div class="menu-children">
+        <a class="menu-item" data-nav="users" href="#users">用户管理</a>
+        <a class="menu-item" data-nav="roles perms" href="#roles">权限管理</a>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="l3-bar">
+      <a class="l3-tab" data-nav="roles" href="#roles">角色管理</a>
+      <a class="l3-tab" data-nav="perms" href="#perms">权限点管理</a>
+    </div>
+    <div class="page-head">
+      <h2>角色管理</h2>
+      <button class="btn btn-primary" onclick="openDlg('dlg-role')">+ 新建角色</button>
+    </div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>角色 code</th><th>名称</th><th>类型</th><th>权限点</th><th style="width:140px">操作</th></tr></thead>
+        <tbody>
+          <tr><td>admin</td><td>管理员</td><td><span class="badge off">系统内置</span></td><td><span class="tag">全部</span></td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-role')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td>user</td><td>普通用户</td><td><span class="badge off">系统内置</span></td><td><span class="tag">item:read</span><span class="tag">pet:read</span></td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-role')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td>operator</td><td>运营</td><td><span class="badge on">自定义</span></td><td><span class="tag">item:read</span><span class="tag">item:update</span></td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-role')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">提示：预置「管理员」「普通用户」不可删除、不可改名；删除被使用的角色时禁止删除；修改权限后已登录用户下次请求立即生效。</p>
+  </div>
+</section>
+
+<!-- ============ 权限点管理 ============ -->
+<section class="screen admin-screen" id="perms">
+  <aside class="aside">
+    <div class="logo">🐾 Pets AI</div>
+    <div class="menu-group open">
+      <div class="menu-parent" onclick="this.parentElement.classList.toggle('open')">系统配置 <span class="arrow">▾</span></div>
+      <div class="menu-children">
+        <a class="menu-item" data-nav="users" href="#users">用户管理</a>
+        <a class="menu-item" data-nav="roles perms" href="#roles">权限管理</a>
+      </div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="l3-bar">
+      <a class="l3-tab" data-nav="roles" href="#roles">角色管理</a>
+      <a class="l3-tab" data-nav="perms" href="#perms">权限点管理</a>
+    </div>
+    <div class="page-head">
+      <h2>权限点管理</h2>
+      <button class="btn btn-primary" onclick="openDlg('dlg-perm')">+ 新增权限点</button>
+    </div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>code</th><th>名称</th><th style="width:140px">操作</th></tr></thead>
+        <tbody>
+          <tr><td><code>item:read</code></td><td>商品查看</td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-perm')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td><code>item:create</code></td><td>商品新增</td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-perm')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td><code>item:update</code></td><td>商品编辑</td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-perm')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+          <tr><td><code>pet:read</code></td><td>宠物查看</td><td class="ops"><button class="btn-text" onclick="openDlg('dlg-perm')">编辑</button><button class="btn-text danger">删除</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">提示：code 格式「资源:动作」，创建后不可改；删除被角色引用的权限点时禁止删除。</p>
+  </div>
+</section>
+
+<!-- ============ 弹窗 ============ -->
+<div class="dialog" id="dlg-user">
+  <div class="panel">
+    <h3>新建用户</h3>
+    <div class="field"><label>用户名</label><input placeholder="唯一，创建后不可改"></div>
+    <div class="field"><label>密码</label><input type="password" placeholder="长度 ≥8，含字母和数字"></div>
+    <div class="field"><label>昵称</label><input placeholder="昵称"></div>
+    <div class="field"><label>省市区</label>
+      <div class="cascader">
+        <select><option>省</option><option>广东省</option></select>
+        <select><option>市</option><option>深圳市</option></select>
+        <select><option>区</option><option>南山区</option></select>
+      </div>
+    </div>
+    <div class="field"><label>角色</label>
+      <div class="perm-group">
+        <label><input type="checkbox" checked> admin</label>
+        <label><input type="checkbox"> user</label>
+        <label><input type="checkbox"> operator</label>
+      </div>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" onclick="closeDlg('dlg-user')">取消</button><button class="btn btn-primary" onclick="closeDlg('dlg-user')">保存</button></div>
+  </div>
+</div>
+
+<div class="dialog" id="dlg-role">
+  <div class="panel">
+    <h3>新建角色</h3>
+    <div class="field"><label>角色 code</label><input placeholder="英文唯一标识，如 operator"></div>
+    <div class="field"><label>名称</label><input placeholder="展示名"></div>
+    <div class="field"><label>权限点</label>
+      <div class="perm-group">
+        <label><input type="checkbox"> item:read</label>
+        <label><input type="checkbox"> item:create</label>
+        <label><input type="checkbox"> item:update</label>
+        <label><input type="checkbox"> item:delete</label>
+        <label><input type="checkbox"> pet:read</label>
+      </div>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" onclick="closeDlg('dlg-role')">取消</button><button class="btn btn-primary" onclick="closeDlg('dlg-role')">保存</button></div>
+  </div>
+</div>
+
+<div class="dialog" id="dlg-perm">
+  <div class="panel">
+    <h3>新增权限点</h3>
+    <div class="field"><label>code</label><input placeholder="格式「资源:动作」，如 pet:create"></div>
+    <div class="field"><label>名称</label><input placeholder="展示名"></div>
+    <div class="actions"><button class="btn btn-ghost" onclick="closeDlg('dlg-perm')">取消</button><button class="btn btn-primary" onclick="closeDlg('dlg-perm')">保存</button></div>
+  </div>
+</div>
+
+<script>
+  // 默认落在登录页（无 hash 时）。切换界面靠 :target，不依赖 JS。
+  if (!location.hash) location.hash = '#login';
+
+  // 高亮当前导航（渐进增强；去掉也不影响切换）
+  function syncActive() {
+    var id = (location.hash || '#login').slice(1);
+    document.querySelectorAll('[data-nav]').forEach(function (el) {
+      var ids = (el.getAttribute('data-nav') || '').split(' ');
+      el.classList.toggle('active', ids.indexOf(id) !== -1);
+    });
+  }
+  window.addEventListener('hashchange', syncActive);
+  syncActive();
+
+  // 弹窗开关（次要交互）
+  function openDlg(id) { document.getElementById(id).classList.add('show'); }
+  function closeDlg(id) { document.getElementById(id).classList.remove('show'); }
+  document.querySelectorAll('.dialog').forEach(function (d) {
+    d.addEventListener('click', function (e) { if (e.target === d) d.classList.remove('show'); });
+  });
+</script>
+</body>
+</html>

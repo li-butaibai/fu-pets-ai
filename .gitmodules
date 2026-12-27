@@ -1,0 +1,6 @@
+[submodule "repo/fu-pets-backend"]
+	path = repo/fu-pets-backend
+	url = git@github.com:li-butaibai/fu-pets-backend.git
+[submodule "repo/fu-pets-community"]
+	path = repo/fu-pets-community
+	url = git@github.com:li-butaibai/fu-pets-community.git
