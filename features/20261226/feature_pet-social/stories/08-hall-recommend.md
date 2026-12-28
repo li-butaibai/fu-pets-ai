@@ -65,6 +65,9 @@ type: user-story
 | 评论数 = `post_comment.status=NORMAL` 计数（含回复） | AI | post 表无冗余 comment_count，MVP 读时计数 |
 | 新鲜度离散减半（floor(hours/24)）、热度连续 e^(-0.15t) | AI | 忠实口径「每 24h 减半」与「e^(-0.15×天数)」 |
 | 探索 20% 由「每 5 条插 1 条」天然满足，仍显式校验；冷启动 30% 无主兴趣时重排退化为不重排 | AI | 冷启动无 exploit 集，按热度+新鲜度排序即满足 |
+| 前端·推荐频道接线 `feedRecommend()`（`GET /api/feed/recommend`），条目 `PostResponse` 经 `petApi.get` 组装 `PostVO` | AI | 后端已交付、前端补全轮接线；S07 已留端点占位 |
+| 前端·「推荐·探索」标记为频道级统一徽标，不逐条判定探索 | AI | 后端返回 plain `PostResponse[]` 无探索标记；按 layers.md 不复刻服务端多样性分类，统一打徽标匹配 approved 原型 |
+| 前端·冷启动无特殊分支，仅空列表显示空态 | AI | 后端对无兴趣信号返回通用推荐列表，前端不区分冷启动 |
 
 ## 自检
 
