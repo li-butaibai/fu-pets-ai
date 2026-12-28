@@ -19,28 +19,26 @@ flowchart TB
     end
 
     subgraph Social["后端 fu-pets-backend · social 限界上下文"]
-        IN[adapter.in · REST Controller]
-        APP[application · UseCase + port.in/out]
-        DOM[domain · 聚合 + 领域服务]
-        OUT[adapter.out · JPA / IdentityClient / Storage]
-        IN --> APP
+        PRES[presentation · Controller + DTO + WalkExpiryScheduler 定时任务]
+        APP[application · 按 module 分包 · UseCase + port.in/out]
+        DOM[domain · 按 module 分包 · 聚合 + 领域服务]
+        INFRA[infrastructure · 按 module 分包 · JPA + 未来 Feign/MQ]
+        PRES --> APP
         APP --> DOM
-        APP --> OUT
+        APP --> INFRA
     end
 
     MySQL[(MySQL)]
     ID[(identity 上下文)]
     OSS[(对象存储)]
-    JOB[定时任务 · 过期/爽约扫描]
 
-    FE -->|HTTP JSON| IN
-    OUT --> MySQL
-    OUT --> ID
-    OUT --> OSS
-    JOB --> APP
+    FE -->|HTTP JSON| PRES
+    INFRA --> MySQL
+    INFRA --> ID
+    INFRA --> OSS
 ```
 
-- 前端与后端通过统一响应信封通信；后端 social 上下文内部走六边形四层，领域层只依赖自身，出站经 adapter.out 访问 MySQL / identity / 对象存储。
+- 前端与后端通过统一响应信封通信；后端 social 上下文内部走 layer-first 分层（presentation → application → domain，出站经 infrastructure 访问 MySQL / identity / 对象存储），领域层只依赖自身。定时任务（约遛过期/爽约扫描）作为入站触发归入 presentation。
 - 子域划分与依赖见「模块化设计」；领域对象见「领域模型」；鉴权沿用 identity。
 
 ## API
@@ -292,7 +290,7 @@ classDiagram
 
 ## 模块化设计
 
-后端在 `com.fu.pets.social` 单一限界上下文内按子域分包，每个子域独立走六边形四层；子域间只通过 application 端口（接口）交互，不跨子域直连对方的持久化。共享内核 `common` 只放枚举 / 错误码 / 通用校验，不放业务逻辑。
+后端在 `com.fu.pets.social` 单一限界上下文内采用 layer-first + presentation 结构：所有 Controller / DTO 平铺在 `presentation`，`application` / `domain` / `infrastructure` 按 module（子域）分包；子域间只通过 application 端口（接口）交互，不跨子域直连对方的持久化。共享内核 `common` 只放枚举 / 错误码 / 图片上传，不放业务逻辑。
 
 ### 子域与包结构
 
@@ -308,7 +306,20 @@ classDiagram
 | `admin` | 后台宠物/约遛/举报管理 | pet/walk/moderation（只读端口聚合） |
 | `common` | 共享内核：枚举、错误码、校验 | 无 |
 
-每个子域内部六边形四层：`adapter.in`（Controller）→ `application`（UseCase + port.in/out）→ `domain`（实体 / 聚合 / 领域服务）→ `adapter.out`（JpaEntity + Repository 实现）。
+### 包结构（layer-first + presentation）
+
+```text
+com.fu.pets.social
+├── presentation/     # 所有 Controller + Request/Response DTO 平铺；walk 的 WalkExpiryScheduler 也在此（入站触发）
+├── application/      # 按 module 分包：pet/post/follow/hall/walk/moderation/notification/breed/admin
+│   └── <module>/     #   service（用例实现）+ port/in（用例接口）+ port/out（仓储/跨子域端口）
+├── domain/           # 按 module 分包（同上）：聚合/实体/值对象/领域服务
+├── infrastructure/   # 按 module 分包（同上）：JPA 实体 + Repository 实现（数据库访问）
+│   └── <module>/     #   未来外部 HTTP/Feign 客户端、MQ producer 也归此层（当前未用到，留位）
+└── common/           # 共享内核：枚举 / 错误码 / 图片上传
+```
+
+依赖方向：`presentation → application → domain`，`application → infrastructure`（经 port.out），领域层不依赖任何框架 / 出站 / 入站适配器。`common` 被各层共享，本身不放业务逻辑。
 
 ### 模块依赖
 
@@ -460,7 +471,7 @@ sequenceDiagram
 4. **约遛过期/爽约用定时任务推进**，签到窗口由请求时间判定，不引入分布式延迟队列。
 5. **通知同事务同步写**（MVP），保证事件不丢；后续量大再异步。
 6. **软删除统一为 `status` 列**（DELETED/OFFLINE 终态），不做物理删除；关系类用状态机。
-7. **图片格式/大小、字段长度等校验在 adapter 层统一拦截**，错误码见上表。
+7. **图片格式/大小、字段长度等校验在 presentation 层统一拦截**，错误码见上表。
 8. **现有 item/todo 代码去留**：后端 `todo` 模块保留（六边形示例，不删除）；前端旧 `ItemsView` / `Dashboard` 路由与菜单移除，由宠物大厅作为新首页。
 
 ## 通用能力复用
