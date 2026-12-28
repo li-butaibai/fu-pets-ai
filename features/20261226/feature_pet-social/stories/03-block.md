@@ -63,6 +63,10 @@ type: user-story
 | 连坐判定走 pet 子域新增只读端口 `PetQuery.findOwnerId` | AI | 账号级连坐需读目标宠物归属账号；不跨子域直连 pet 持久化、不改已批准验收 |
 | BlockGuard 落地为 moderation 应用端口而非领域服务 | AI | 判定需跨子域读 pet 归属，属应用编排；领域层保留 Block 聚合不变量 |
 | 未阻止自我拉黑 | AI | 不在验收范围，保持最小实现 |
+| 他人视角判定 = `GET /pets/mine` 成员 | AI | 后端 `GET /pets/{id}` 响应不含 `ownerId`（私密字段仅主人可见、非主人为 null，不能可靠反推），前端档案页并行取 `listMine`，pet.id 在其中则主人视角、否则他人视角 |
+| 解除拉黑依赖 POST 返回的 block id | AI | 前端无 `GET /blocks` 查询端口，POST `/blocks` 成功后内存持有 `BlockVO.id` 显示「解除拉黑」；刷新后无查询端口回落到「拉黑」默认态，不做后端改动 |
+| 账号级拉黑选项置灰 | AI | 账号级拉黑需 `targetAccountId`，档案响应不含归属账号 id，前端无法构造合法账号级请求；下拉保留两级、账号级置灰，宠物级拉黑/解除全量可用 |
+| 他人视角「关注」按钮最小可用 | AI | 他人视角只读 + 关注/拉黑按钮；关注完整流程（审核/列表）归 S06，本 Story 仅以关注按钮触发 `POST /pets/{id}/follow` 展示 40001 拦截提示「无法互动该宠物」 |
 
 ## 自检
 
