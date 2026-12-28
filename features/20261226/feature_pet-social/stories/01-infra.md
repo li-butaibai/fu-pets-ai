@@ -66,6 +66,14 @@ type: tech-story
 | 更新既有 `IdentityFoundationTest`（permission 5→10）与 `RoleManageApiTest`（admin permissionIds 5→10）断言 | AI | V5 给 admin 新增 5 个社交权限点是已批准技术约束，既有「总数」断言随事实演进，非削弱用例 |
 | 上传组件内图片魔数检测与 identity `FileStorageService` 少量重复 | AI | 抽共享工具会改动 identity；本 Story 不处理，后续可合并 |
 | E2E 通过 MockMvc + H2 test profile 执行 | AI | 本仓 README 的 `./mvnw test` 即此方式（H2、无需 Docker），与既有全部用例一致；未额外起 MySQL 做 live 冒烟 |
+| 前端从 origin/main（b222e57，已合入 user-auth 前端）新建 `feature/20261226/pet-social`，本轮只改 fu-pets-community | AI | 后端已在同名分支实现并推送；前端首条，从最新 main 起步避免回到脚手架初始态 |
+| 移除 dashboard/items 路由与菜单，`/hall` 为新首页；旧 DashboardView/ItemsView 文件保留不删 | AI | 技术方案决策 #8 只要求「路由与菜单移除」；保留死文件为最小破坏，后续 Story 需要时再清理 |
+| user-auth 后台（用户/角色/权限管理）沿用不改：保留「系统配置」菜单与 `/system/*` 路径，与新「后台管理」（宠物/约遛管理）并列挂「管理员专属」分组 | AI | 原型虽把「用户管理」画在「后台管理」下，但合并会改 user-auth 已批准的菜单名与路径（破坏性）；分组并列最忠实且不改验收 |
+| 顶栏发布按钮 / 通知铃铛先接占位路由 `/publish`、`/notifications`（requiresAuth、无权限点、hidden 不进菜单） | AI | 发布与通知中心分别属 Story 05/04；基座只留入口，视图占位由后续 Story 补齐 |
+| 顶栏搜索框本期只做 UI 占位，不接全局搜索查询 | AI | 全局搜索（宠物/动态/约遛）无对应后端端点与 Story，先留输入框 |
+| e2e 用 MSW mock：playwright `webServer.env` 注入 `VITE_USE_MOCK=true`，不改 `.env.development` 的「MSW 默认关」；user-auth 遗留 e2e 随导航改造一并更新 | AI | user-auth 关 mock 后其 e2e 在 origin/main 已红；前端补全轮无本地后端，mock 是可持续的 e2e 路径，且不改变开发者 `pnpm dev` 默认行为 |
+| 权限 store `filterByPermission` 增加 `meta.hidden` 过滤（hidden 路由不进菜单） | AI | 发布/通知为顶栏入口而非菜单项；不改既有递归过滤与 tabGroup 行为 |
+| 当前宠物 store 只持久化当前宠物摘要（id/nickname/species/breed/avatarUrl），不拉宠物列表 | AI | 宠物列表与切换 UI 由 Story 02 实现；基座只提供持久化的当前宠物上下文 |
 
 ## 自检
 
