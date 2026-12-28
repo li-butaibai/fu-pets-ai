@@ -1,33 +1,30 @@
-# loop-run 进度
+# loop-run 进度（前端补全）
 
 - feature：20261226/feature_pet-social
-- 范围：全部已批准（11 条 Story）
-- 状态：进行中
-- 当前：11 后台管理
+- 范围：全部已批准（11 条 Story）——前端补全（后端已实现并推送 feature/20261226/pet-social；本次做各 Story 的前端视图/路由/api 接线，依据 approved 原型 prototypes/pet-social.html）
+- 状态：已完成
+- 当前：
 - 更新时间：2026-12-28
 
 ## 队列
 
 | 顺序 | Story | 状态 | 分支 | 说明 |
 |---|---|---|---|---|
-| 1 | 01 社交基础设施与数据模型 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，66 测试绿） |
-| 2 | 02 宠物档案管理 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，80 测试绿）；只改后端 |
-| 3 | 03 拉黑 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，92 测试绿）；只改后端 |
-| 4 | 04 站内通知 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，101 测试绿）；只改后端 |
-| 5 | 05 分享日常 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，118 测试绿） |
-| 6 | 06 关注 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，133 测试绿） |
-| 7 | 07 宠物大厅·频道与信息流 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，141 测试绿） |
-| 8 | 08 宠物大厅·推荐频道 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，161 测试绿）；只改后端 |
-| 9 | 09 约遛 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，179 测试绿）；只改后端 |
-| 10 | 10 举报 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，197 测试绿） |
-| 11 | 11 后台管理 | 已实现 | feature/20261226/pet-social | 已实现并推送（backend，211 测试绿）；只改后端 |
+| 1 | 01 前端基座（布局/路由/api/当前宠物/组件） | 已实现 | feature/20261226/pet-social | community，47 UT + 14 E2E 绿 |
+| 2 | 02 宠物档案管理（前端） | 已实现 | feature/20261226/pet-social | community，58 UT + 20 E2E 绿 |
+| 3 | 03 拉黑（前端按钮/提示） | 已实现 | feature/20261226/pet-social | community，62 UT + 24 E2E 绿 |
+| 4 | 04 站内通知（前端通知中心） | 已实现 | feature/20261226/pet-social | community，69 UT + 28 E2E 绿 |
+| 5 | 05 分享日常（前端发布/详情/点赞评论） | 已实现 | feature/20261226/pet-social | community，85 UT + 32 E2E 绿 |
+| 6 | 06 关注（前端列表/按钮） | 已实现 | feature/20261226/pet-social | community，94 UT + 35 E2E 绿 |
+| 7 | 07 频道与信息流（前端频道/大厅） | 已实现 | feature/20261226/pet-social | community，101 UT + 38 E2E 绿 |
+| 8 | 08 推荐频道（前端推荐流） | 已实现 | feature/20261226/pet-social | community，103 UT 绿 |
+| 9 | 09 约遛（前端列表/发起/详情/签到） | 已实现 | feature/20261226/pet-social | community，129 UT + 43 E2E 绿 |
+| 10 | 10 举报（前端举报按钮） | 已实现 | feature/20261226/pet-social | community，137 UT 绿 |
+| 11 | 11 后台管理（前端后台宠物/约遛） | 已实现 | feature/20261226/pet-social | community，147 UT + 50 E2E 绿 |
 
 ## 记录
 
-- S01 基础设施：已实现并推送 feature/20261226/pet-social（后端 fu-pets-backend，66 测试绿）；8 条自动决策写入 Story 决策记录；Workspace 的 spec/决策本地提交（2a85d9a）未推。
-- S02 宠物档案：已实现并推送 backend（ac5486e，80 测试绿）；只改后端、未建 community worktree（community main 尚未合入 user-auth 前端，前端基座未就绪）；6 条自动决策。
-- S03 拉黑：已实现并推送 backend（feature/20261226/pet-social，92 测试绿）；只改后端；moderation 子域两级拉黑 + BlockGuard 判定端口（isBlocked/requireNotBlocked 40001）+ pet 子域只读端口 PetQuery.findOwnerId；6 条自动决策。
-- S04 站内通知：已实现并推送 backend（b696dbe，101 测试绿）；只改后端；notification 子域 Notification 聚合 + common 共享枚举 NotificationType（8 类触发）+ NotificationWriter 写通知端口（供 S05/S06/S09 调用）+ GET /api/notifications、POST /api/notifications/{id}/read；7 条自动决策。
-- S08 推荐频道：已实现并推送 backend（feature/20261226/pet-social，161 测试绿）；只改后端；hall 子域 RecommendationScorer（兴趣分+新鲜度分+热度分打分、多样性重排）+ GET /api/feed/recommend；post 子域扩展只读端口 PostQuery.commentCounts / listInteractedAuthorPetIds；8 条自动决策。
-- S09 约遛：已实现并推送 backend（feature/20261226/pet-social，179 测试绿）；只改后端；walk 子域 WalkInvitation 聚合（7 态状态机 + signup/confirm/withdraw/checkin/cancel/message）+ V6 新增 walk_checkin 表 + 每分钟定时推进（过期/爽约）+ 9 条自动决策（backend-only、签到新表、发起人单宠物、多报名、签到窗口闭区间等）。
-- S11 后台管理：已实现并推送 backend（feature/20261226/pet-social，211 测试绿）；只改后端；admin 子域 AdminUseCase/AdminController + moderation 新增 AdminGuard（role code admin 判定 70001）+ pet 子域 PetAdminView/PetQuery.listAdminPets/findPetIdsByOwnerKeyword + walk 子域 WalkAdminView/WalkQuery.listAdminWalks + 后台只读 GET /api/admin/pets、GET /api/admin/walks（下架/封禁走 S10）+ 9 条自动决策（backend-only、只读两 GET、AC3 不新增 /admin/posts、精确匹配检索、含 OFFLINE 不含 DELETED、发起人或参与者命中等）。
+- 后端已全部实现并推送（backend feature/20261226/pet-social，211 测试绿）；前端基座（community main 已合入 user-auth 前端，PR #1）。
+- 前端 11 条全部实现并推送（community feature/20261226/pet-social），UT 47→147、E2E 14→50 递增全绿。
+- 收尾补需求「品种主数据 + 种类扩展到 10 类」（Story 13，stories/13-breed-species.md）：后端 Species 扩 10 类 + GET /api/breeds 品种查询（backend feature/20261226/pet-social，226 测试绿）；前端种类 10 类 + 建档品种级联下拉（community feature/20261226/pet-social，UT 153、E2E 51 绿）。均已推送；自动决策见 Story 决策表（谁做的：AI）。
+- 收尾补需求「年龄改成选择生日」：后端 pet 表 V8 迁移 drop age_value/age_unit 改存 birthday DATE（backend feature/20261226/pet-social，228 测试绿）；前端建档/编辑生日日期选择器 + 档案页年龄由生日推导（community feature/20261226/pet-social，UT 164、E2E 52 绿）。均已推送；自动决策见 Story 02 决策表与技术方案「领域模型 Pet」（谁做的：AI）。

@@ -74,6 +74,10 @@ type: user-story
 | 新增宠物不自动设为当前宠物，切换走档案页「设为当前宠物」（POST /pets/{id}/switch） | AI | 业务方案「选中即切」在本 Story 以显式切换动作为准；自动设当前会与下游「发动态需当前宠物」Story 耦合，留待后续 Story 决定 |
 | 头像走社交上传 `/api/social/files`（S01 uploadImage），并提供「使用默认头像」`/default-pet.png`（png 为合法格式） | AI | 复用 S01 上传组件；默认头像保证无上传场景与 E2E 可确定性，不新引入上传逻辑 |
 | 删除当前宠物由前端把 `current=true` 传给 DELETE，后端 20007 文案原样展示；非当前宠物正常二次确认删除 | AI | 业务方案要求删除当前宠物提示「当前宠物不能删除，请先切换」；前端传 current 标记、由后端做权威校验，不做前端破坏性拦截 |
+| 年龄改为选择生日（loop-run 收尾补需求）：pet 表 V8 迁移 drop `age_value`/`age_unit`，改存 `birthday DATE NULL`（可空=未知） | AI | 任务明确「优先 drop 保持干净」；已有 age 数据（数字+单位）无法无损换算为生日（月/日未知），drop 后 birthday 置 NULL 由用户重新填写；drop 对已有行可正常运行 |
+| 年龄展示：后端 `PetResponse` 只返回 `birthday`，不返回 `ageText`；年龄文本由前端根据生日推导并本地化（岁/月） | AI | 「X岁Y个月」是展示层文案且需 i18n（zh/en），放前端避免后端返回中文、英文界面显示中文；后端契约只承担 birthday 事实，前端 `src/utils/age.ts` 纯函数推导 |
+| 领域 Age 值对象（数字+单位）删除：删 `AgeUnit` 枚举，Pet 领域字段改为 `LocalDate birthday` | AI | 技术方案「领域模型 Pet」已由 Age 改为 Birthday；请求/响应用 LocalDate，序列化为 YYYY-MM-DD（与 Walk 的 LocalDateTime dateTime 一致） |
+| 生日可选、不做未来日期校验 | AI | 已批准 AC 未要求校验未来生日；不新增错误码、不改已批准验收 |
 
 ## 自检
 
