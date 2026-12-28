@@ -1,54 +1,58 @@
-# Spec：后台管理
+# Spec：后台管理（前端部分）
 
 - Story：`stories/11-admin.md`
 - 技术方案：`technical/technical-design.md`
 
 ## 实现范围
 
-只改后端 `repo/fu-pets-backend`（worktree 分支 `feature/20261226/pet-social`），不建 community worktree（沿用 S02–S10 决策：community 前端基座未就绪）。后台只读检索/筛选，下架/封禁走 S10，不新增 `/admin/*/offline` 独立端点。
+后端已在前一轮实现并推送（backend `feature/20261226/pet-social`，`GET /api/admin/pets`、`GET /api/admin/walks`）。本轮只做前端 `repo/fu-pets-community`（worktree 分支 `feature/20261226/pet-social`，S01–S10 已推，接着该分支做）。
 
-新增/扩展两个只读入口：
+前端范围（后台管理两个列表页）：
 
-- `GET /api/admin/pets?ownerKeyword=&region=&species=&breed=`：管理员检索筛选宠物，含私有字段与主人信息。
-- `GET /api/admin/walks?keyword=&region=&initiator=&status=&from=&to=`：管理员检索筛选约遛，含发起人信息。
-
-跨子域按技术方案「模块化设计」：`admin` 只经 application 端口消费 `pet` / `walk` / `moderation`，不跨子域直连对方持久化；管理员判定经 moderation 新增 `AdminGuard` 端口复用 identity RBAC。
+- 后台·宠物管理页 `AdminPetsView`：检索（用户名/手机号）+ 筛选（区域/种类/品种）+ 列表（主人/种类品种/区域/状态徽标/详情）。
+- 后台·约遛管理页 `AdminWalksView`：检索（用户名/手机号）+ 筛选（发起人/区域/状态/时间）+ 列表（发起人/区域/时间/状态徽标/详情）。
+- 接线后端 API：`GET /api/admin/pets`、`GET /api/admin/walks`（后台只读；下架走 S10 举报审核，本轮只「展示状态」，不加下架按钮）。
+- 复用 S01 后台路由（admin:pets/walks）+ 权限点 `admin:pet:read` / `admin:walk:read`；非管理员进后台由既有路由守卫跳 403，后端 70001「无访问权限」经 http 层自动 toast。
 
 | 层 | 落点 |
 |---|---|
-| admin.application | `AdminUseCase`（port.in）、`AdminService` |
-| admin.adapter.in.web | `AdminController`（两个 GET） |
-| moderation 增量 | `AdminGuard`（port.in）+ `AdminGuardService`（role code `admin` 判定，非管理员 70001） |
-| pet 增量 | `PetAdminView` 读模型、`PetQuery.listAdminPets` / `findPetIdsByOwnerKeyword`、`PetRepository.findAll` |
-| walk 增量 | `WalkAdminView` 读模型、`WalkQuery.listAdminWalks`（port.in）、`WalkRepository.findByInitiatorPetIdIn` / `findBySignupPetIdIn` |
+| 类型 | `src/api/types/social.ts`：`AdminPetVO` 加 `ownerId`；`AdminWalkVO` 改为带 `initiatorOwnerId`；新增 `AdminPetListParams` / `AdminWalkListParams` |
+| API | `src/api/social/admin.ts`：`listPets`/`listWalks` 返回类型改为 `AdminPetVO[]` / `AdminWalkVO[]`（后端返回全量数组，非 PageResult） |
+| 常量 | `src/constants/social.ts`：新增 `PET_STATUS_LABEL` / `PET_STATUS_TAG` |
+| 视图 | `src/views/admin/AdminPetsView.vue` / `AdminWalksView.vue`（替换占位） |
+| i18n | `src/locales/zh-CN.ts`、`en-US.ts`：新增 `admin` 命名空间 |
+| Mock | `src/mocks/handlers.ts`：新增 `GET /api/admin/pets`、`GET /api/admin/walks`、`GET /api/users/:id`（约遛发起人解析） |
 
 ## 架构约束
 
-- 领域不依赖 Web / ORM / 适配器（ArchUnit `HexagonalArchitectureTest` 已锁）；admin 无新聚合，读操作走查询模型直接组装返回，不还原聚合。
-- 跨子域只经 application 端口：admin → pet/walk 的 port.in，admin → moderation 的 `AdminGuard`；不跨子域直连对方持久化。
-- 管理员判定复用 identity RBAC：`UserRepository.findRoleCodesByUserId` 含 `admin`，非管理员抛 `70001`。
-- 宠物后台列表含 NORMAL 与 OFFLINE（已下架后台仍可见）、不含 DELETED（已删除不可恢复）；约遛后台列表含全部状态（含 OFFLINE）。
-- 私有字段（weight / neuterVaccine / adoption）在 admin 宠物视图始终返回；普通用户视图仍由 S02 仅主人可见。
+- Vue 不把服务端业务规则写成另一套权威：筛选语义以后端为准（区域/品种 substring、种类/状态精确枚举、时间 from/to 闭区间），前端只把控件值透传为查询参数，不在前端做权威过滤。
+- 后台列表只读：只调两个 GET，不接 `useTable` 分页（后端返回全量数组），列表用 `el-table` 全量渲染。
+- 约遛「发起人」后端只回 `initiatorOwnerId`，前端经 `userApi.get` 补 username/phone 展示（管理员具备 `user:manage`）；解析失败降级 `宠物#<initiatorPetId>`，不中断列表。
+- 宠物「主人」后端已回 `ownerUsername`/`ownerPhone`，直接展示，不再发请求。
+- 错误提示统一走 http 层（70001 / 10004 等自动 toast），组件 catch 不重复提示；空结果用「未找到相关记录」。
 
 ## 自动化测试
 
-开发业务代码之前先生成这些用例，并落到要改的 `repo/fu-pets-backend`。开发完成后再验证。每条对应本 Story 的一条验收，或一个失败分支。
+开发业务代码之前先生成这些用例，并落到要改的 `repo/fu-pets-community`。开发完成后再验证。每条对应本 Story 的一条验收，或一个失败分支。给人执行的计划和报告不写在这里。
 
 | 编号 | 对应验收 | 层级 | 测什么 | 落点 |
 |---|---|---|---|---|
-| T1 | AC4 | UT | `AdminGuardService.requireAdmin`：无 admin 角色 / null → 70001 | `AdminGuardServiceTest` |
-| T2 | AC1 | E2E | 管理员列宠物含私有字段与主人信息 | `AdminApiTest.adminPetsIncludePrivateFields` |
-| T3 | AC1 | E2E | 按用户名 / 手机号检索宠物 | `AdminApiTest.adminPetsFilterByOwnerKeyword` |
-| T4 | AC1 | E2E | 按种类 / 品种 / 区域组合筛选宠物 | `AdminApiTest.adminPetsFilterBySpeciesBreedRegion` |
-| T5 | AC1 | E2E | 非法种类 → 10004 | `AdminApiTest.adminPetsInvalidSpecies` |
-| T6 | 失败分支 | E2E | 已下架宠物后台仍可见（含 OFFLINE） | `AdminApiTest.adminPetsIncludeOffline` |
-| T7 | AC2 | E2E | 管理员列约遛全量（含取消 / 下架） | `AdminApiTest.adminWalksListAll` |
-| T8 | AC2 | E2E | 按用户名 / 手机号检索命中发起人或参与者 | `AdminApiTest.adminWalksKeywordMatchesInitiatorOrParticipant` |
-| T9 | AC2 | E2E | 按发起人 / 区域 / 时间 / 状态筛选约遛 | `AdminApiTest.adminWalksFilterByInitiatorRegionTimeStatus` |
-| T10 | AC2 | E2E | 非法状态 → 10004 | `AdminApiTest.adminWalksInvalidStatus` |
-| T11 | AC4 | E2E | 非管理员访问两个后台接口 → 70001 | `AdminApiTest.nonAdminReturns70001` |
+| T1 | AC1 | UT | 宠物列表加载：调 `listPets` 并渲染主人/种类品种/区域/状态徽标 | `src/views/admin/__tests__/AdminPetsView.spec.ts` |
+| T2 | AC1 | UT | 检索+种类/品种/区域筛选：点检索把参数传给 `listPets` | `src/views/admin/__tests__/AdminPetsView.spec.ts` |
+| T3 | AC1 | UT | 种类下拉提供狗/猫/其他，状态徽标「已下架」走 danger | `src/views/admin/__tests__/AdminPetsView.spec.ts` |
+| T4 | AC1 | UT | 空结果提示「未找到相关记录」 | `src/views/admin/__tests__/AdminPetsView.spec.ts` |
+| T5 | AC1 | UT | 详情跳转 `/pets/:id` | `src/views/admin/__tests__/AdminPetsView.spec.ts` |
+| T6 | AC2 | UT | 约遛列表加载：调 `listWalks` 并经 `userApi.get` 解析发起人 | `src/views/admin/__tests__/AdminWalksView.spec.ts` |
+| T7 | AC2 | UT | 检索+发起人/区域/状态/时间筛选：点检索把参数传给 `listWalks` | `src/views/admin/__tests__/AdminWalksView.spec.ts` |
+| T8 | AC2 | UT | 发起人解析失败降级 `宠物#id`，不中断列表 | `src/views/admin/__tests__/AdminWalksView.spec.ts` |
+| T9 | AC2 | UT | 约遛详情跳转 `/walk/:id` | `src/views/admin/__tests__/AdminWalksView.spec.ts` |
+| T10 | AC1/AC2 | UT | `adminApi.listPets/listWalks` 透传筛选参数到 `/admin/pets`、`/admin/walks` | `src/api/social/__tests__/social-api.spec.ts` |
+| T11 | AC1 | E2E | 管理员进后台宠物管理：渲染列表（主人/状态徽标），按用户名检索过滤 | `e2e/admin.spec.ts` |
+| T12 | AC1 | E2E | 管理员按种类筛选宠物 | `e2e/admin.spec.ts` |
+| T13 | AC2 | E2E | 管理员进后台约遛管理：渲染列表并解析发起人，按状态筛选 | `e2e/admin.spec.ts` |
+| T14 | AC4 | E2E | 非管理员（普通用户）后台菜单不可见（admin:pets/walks 被权限过滤） | `e2e/admin.spec.ts` |
 
-层级只写「UT」或「E2E」。UT 覆盖失败分支；E2E 从调用方可见的 HTTP 入口走到 DB 可观察状态（MockMvc + H2，无界面改动）。
+层级只写「UT」或「E2E」。
 
 ## 断点
 
