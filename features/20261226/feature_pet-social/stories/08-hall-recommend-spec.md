@@ -80,7 +80,7 @@ UT 覆盖打分不变量与重排不变量；E2E 用 MockMvc + H2（test profile
 # 前端范围（前端补全轮 · loop-run）
 
 - Story：`stories/08-hall-recommend.md`
-- UI 依据：approved 原型 `prototypes/pet-social.html`「宠物大厅·推荐频道」+ 业务方案「宠物大厅 · 界面操作」
+- UI 依据：done 原型 `prototypes/pet-social.html`「宠物大厅·推荐频道」+ 业务方案「宠物大厅 · 界面操作」
 - 服务仓：`repo/fu-pets-community`（feature 分支 `feature/20261226/pet-social`，S01–S07 已推，本轮接着做）
 
 ## 实现范围
@@ -126,6 +126,6 @@ UT 覆盖打分不变量与重排不变量；E2E 用 MockMvc + H2（test profile
 
 无阻塞断点。以下为 loop-run 自动决策（写入 Story 决策记录，不向人提问，均不改已批准验收、不做破坏性操作）：
 
-1. **「推荐·探索」标记 = 频道级统一徽标**：后端 `/feed/recommend` 返回 plain `PostResponse[]`（无探索标记字段，后端已交付、Story 决策表未含探索标记），前端无法在不复刻服务端多样性分类（主兴趣种类 + 未关注判定）的情况下区分单条探索/主兴趣内容。按 `layers.md`「Vue 不把服务端业务规则写成另一套权威」，前端在推荐频道每条卡片统一打「推荐·探索」徽标（`PostVO.badge`），与 approved 原型徽标样式一致，不逐条判定探索。
+1. **「推荐·探索」标记 = 频道级统一徽标**：后端 `/feed/recommend` 返回 plain `PostResponse[]`（无探索标记字段，后端已交付、Story 决策表未含探索标记），前端无法在不复刻服务端多样性分类（主兴趣种类 + 未关注判定）的情况下区分单条探索/主兴趣内容。按 `layers.md`「Vue 不把服务端业务规则写成另一套权威」，前端在推荐频道每条卡片统一打「推荐·探索」徽标（`PostVO.badge`），与 done 原型徽标样式一致，不逐条判定探索。
 2. **方法名沿用 `feedRecommend`**：与 `feedFollow`/`feedByChannel` 命名一致，端点占位（S07 已留）本轮接线，返回类型 `PostDetailVO[]`（= 后端 `PostResponse`），不新增/重命名方法。
 3. **冷启动/无兴趣信号在前端无特殊分支**：后端对无兴趣信号用户返回通用推荐列表（按热度+新鲜度），前端只渲染返回结果；仅在返回空列表时显示空态 `hall.recommendEmpty`，不区分冷启动与否。

@@ -87,7 +87,7 @@ UT 覆盖状态机与失败分支；E2E 用 MockMvc + H2（test profile）从 RE
 # 前端范围（前端补全轮 · loop-run）
 
 - Story：`stories/09-walk.md`
-- UI 依据：approved 原型 `prototypes/pet-social.html`「发起邀约 / 约遛 / 约遛详情」+ 业务方案「约遛 · 界面操作」
+- UI 依据：done 原型 `prototypes/pet-social.html`「发起邀约 / 约遛 / 约遛详情」+ 业务方案「约遛 · 界面操作」
 - 服务仓：`repo/fu-pets-community`（feature 分支 `feature/20261226/pet-social`，S01–S08 已推，本轮接着做）
 
 ## 实现范围

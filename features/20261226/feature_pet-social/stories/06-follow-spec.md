@@ -1,7 +1,7 @@
 # Spec：关注
 
-- Story：`stories/06-follow.md`（approved）
-- 技术方案：`technical/technical-design.md`（approved）
+- Story：`stories/06-follow.md`（done）
+- 技术方案：`technical/technical-design.md`（done）
 
 ## 实现范围
 
@@ -71,7 +71,7 @@ API（沿用技术方案，落在既有 `/api` 前缀与统一信封下）：
 # 前端范围（前端补全轮 · loop-run）
 
 - Story：`stories/06-follow.md`
-- UI 依据：approved 原型 `prototypes/pet-social.html`「我的 / 我的关注」+ 业务方案「关注 · 界面操作」
+- UI 依据：done 原型 `prototypes/pet-social.html`「我的 / 我的关注」+ 业务方案「关注 · 界面操作」
 - 服务仓：`repo/fu-pets-community`（feature 分支 `feature/20261226/pet-social`，S01–S05 已推，本轮接着做）
 
 ## 实现范围

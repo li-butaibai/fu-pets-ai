@@ -1,12 +1,12 @@
 ---
-status: approved
+status: done
 type: user-story
 ---
 
 # 后台管理
 
 - 类型：user-story
-- 状态：approved
+- 状态：done
 - 业务设计：`business/pet-social.md`
 - 技术方案：`technical/technical-design.md`
 

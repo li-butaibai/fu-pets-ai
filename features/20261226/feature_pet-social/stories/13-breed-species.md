@@ -1,12 +1,12 @@
 ---
-status: approved
+status: done
 type: tech-story
 ---
 
 # 品种主数据 + 种类扩展到 10 类
 
 - 类型：tech-story
-- 状态：approved
+- 状态：done
 - 业务设计：`business/pet-social.md`（品种字典见「技术方案」参考数据一节）
 - 技术方案：`technical/technical-design.md`
 - 来源：loop-run 收尾补需求（国内宠物类型与品种清单.xlsx 已解析为后端 `V7__seed_breed.sql`）

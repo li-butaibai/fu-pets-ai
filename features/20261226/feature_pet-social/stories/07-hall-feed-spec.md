@@ -71,7 +71,7 @@ UT 覆盖领域不变量与失败分支；E2E 用 MockMvc + H2（test profile）
 # 前端范围（前端补全轮 · loop-run）
 
 - Story：`stories/07-hall-feed.md`
-- UI 依据：approved 原型 `prototypes/pet-social.html`「宠物大厅」+ 业务方案「宠物大厅 · 界面操作」
+- UI 依据：done 原型 `prototypes/pet-social.html`「宠物大厅」+ 业务方案「宠物大厅 · 界面操作」
 - 服务仓：`repo/fu-pets-community`（feature 分支 `feature/20261226/pet-social`，S01–S06 已推，本轮接着做）
 
 ## 实现范围
@@ -126,7 +126,7 @@ UT 覆盖领域不变量与失败分支；E2E 用 MockMvc + H2（test profile）
 无阻塞断点。以下为 loop-run 自动决策（写入 Story 决策记录，不向人提问，均不改已批准验收、不做破坏性操作）：
 
 1. **推荐 tab 占位**：S08 实现 `/feed/recommend`，本 Story 只渲染「推荐」tab 与占位空态，不调用 `/feed/recommend`（后端 `recommendFeed` 已实现但前端不接）。
-2. **频道标签全量渲染**：`GET /api/channels` 返回的「推荐」「关注」+ 全部类型频道（DOG/CAT/OTHER）都渲染为 tab，与 approved 原型一致（原型把未订阅的猫猫频道也渲染为 tab 并带「＋关注频道」角标）。可见性不在前端隐藏 tab，而用「未订阅 → 订阅提示面板」表达。
+2. **频道标签全量渲染**：`GET /api/channels` 返回的「推荐」「关注」+ 全部类型频道（DOG/CAT/OTHER）都渲染为 tab，与 done 原型一致（原型把未订阅的猫猫频道也渲染为 tab 并带「＋关注频道」角标）。可见性不在前端隐藏 tab，而用「未订阅 → 订阅提示面板」表达。
 3. **未订阅类型频道**（`subscribed=false && defaultVisible=false`）：选中后面板显示「你还没有订阅{name}」+「关注{name}」按钮（原型样式）；tab 显示「＋关注频道」角标作为订阅入口；点按钮 → POST 订阅 → 本地置 `subscribed=true` → 加载该频道信息流。
 4. **取消订阅**：`subscribed=true` 的类型频道面板顶部提供「取消订阅」→ DELETE → 本地置 `subscribed=false`；若 `defaultVisible=false` 面板回退订阅提示（内容移出，等价 AC4「移出其频道列表」）；`defaultVisible=true` 的频道取消订阅后仍默认可见、继续显示信息流。
 5. **关注频道需当前宠物**：后端 `GET /feed/follow?petId=` 必填且校验归属；无当前宠物时前端不发请求、提示「请先在「我的」里选择当前宠物」（与 S06 一致）。

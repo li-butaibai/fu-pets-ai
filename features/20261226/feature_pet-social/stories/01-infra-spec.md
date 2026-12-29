@@ -44,7 +44,7 @@ UT 覆盖领域不变量与失败分支；E2E 从 `POST /api/social/files` 入�
 # 前端范围（前端补全轮 · loop-run）
 
 - Story：`stories/01-infra.md`
-- UI 依据：approved 原型 `prototypes/pet-social.html` + 业务方案「界面操作」
+- UI 依据：done 原型 `prototypes/pet-social.html` + 业务方案「界面操作」
 - 服务仓：`repo/fu-pets-community`（从 origin/main = b222e57，已合入 user-auth 前端，新建 feature 分支）
 
 ## 实现范围

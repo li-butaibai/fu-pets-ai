@@ -1,12 +1,12 @@
 ---
-status: approved
+status: done
 type: user-story
 ---
 
 # 宠物大厅·频道与信息流
 
 - 类型：user-story
-- 状态：approved
+- 状态：done
 - 业务设计：`business/pet-social.md`
 - 技术方案：`technical/technical-design.md`
 
@@ -66,7 +66,7 @@ type: user-story
 | hall 端点均要求登录 | AI | 与 AC「登录用户」一致，由既有 `anyRequest().authenticated()` 覆盖；访客公开浏览不在本 Story 范围 |
 | 上游只加只读端口（post `PostQuery`、follow `FollowQuery`、pet `PetQuery.findPetIdsBySpecies`）供 hall 消费 | AI | 子域间只走 application 端口、不跨子域直连持久化；不改上游业务逻辑 |
 | 前端·推荐 tab 占位，不接 `/feed/recommend` | AI | 推荐打分排序属 S08；本 Story 只渲染「推荐」tab 与占位空态 |
-| 前端·频道标签全量渲染（推荐/关注 + 全部类型频道），未订阅类型频道也渲染为 tab 并带「＋关注频道」角标 | AI | 与 approved 原型一致（原型把未订阅猫猫频道渲染为 tab）；可见性不隐藏 tab，用「未订阅 → 订阅提示面板」表达 |
+| 前端·频道标签全量渲染（推荐/关注 + 全部类型频道），未订阅类型频道也渲染为 tab 并带「＋关注频道」角标 | AI | 与 done 原型一致（原型把未订阅猫猫频道渲染为 tab）；可见性不隐藏 tab，用「未订阅 → 订阅提示面板」表达 |
 | 前端·未订阅类型频道选中后显示「你还没有订阅{name}」+「关注{name}」按钮，订阅后本地置 `subscribed=true` 并加载信息流 | AI | 业务「点关注频道订阅后展示」；订阅入口=tab 角标 + 面板按钮 |
 | 前端·已订阅类型频道提供「取消订阅」：DELETE 后 `subscribed=false`，非默认可见则回退订阅提示；默认可见频道取消后仍显示信息流 | AI | 订阅独立于关注，`defaultVisible` 频道无需订阅即可见；满足 AC4「移出其频道列表」 |
 | 前端·关注频道需当前宠物：无当前宠物不发 `/feed/follow`、提示「请先在「我的」里选择当前宠物」 | AI | 后端 `petId` 必填且校验归属；与 S06 无当前宠物拦截一致 |

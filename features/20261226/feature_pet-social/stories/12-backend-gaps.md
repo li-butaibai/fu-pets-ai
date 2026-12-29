@@ -1,12 +1,12 @@
 ---
-status: approved
+status: done
 type: tech-story
 ---
 
 # 补后端缺口（评论列表读取 + 关注状态查询）
 
 - 类型：tech-story
-- 状态：approved
+- 状态：done
 - 业务设计：`business/pet-social.md`
 - 技术方案：`technical/technical-design.md`
 
