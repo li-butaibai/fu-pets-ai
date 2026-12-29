@@ -78,7 +78,7 @@ UT 覆盖状态机与失败分支；E2E 用 MockMvc + H2（test profile）从 RE
 6. **通知 refType 统一 `"WALK"`、refId=邀约 id**：报名/确认/撤回通知发起人（确认/撤回的对方），取消通知全部报名者归属账号（去重），复用 S04 端口语义。
 7. **签到窗口闭区间 `[date_time-1h, date_time+1h]`**：与技术方案「±1h」与业务示例「15:00 窗口 14:00–16:00」一致。
 8. **定时推进放领域方法 + 应用入口**：`WalkInvitation.expireIfTimedOut(now)` / `markNoShowIfWindowClosed(now)` 由 `WalkUseCase.advanceTimedStates(now)` 驱动，`WalkExpiryScheduler` 每分钟调度；`@EnableScheduling` 全局开启，调度器 initialDelay 60s 不干扰 test profile。
-9. **发起不校验 dateTime 必须在未来**：便于 UT/E2E 用过去时间构造过期/爽约候选；非狗、缺必填、超上限仍按 AC 拒绝。
+9. **发起校验 dateTime 必须在未来（50009）**：用户口径「约遛只能选今日及以后」；后端兜底校验 `dateTime > 当前时间`，不在未来返回 50009（原「发起不校验」作废）。过期/爽约候选改用定时推进 `advanceTimedStates(now)` 构造，不靠发起非法时间。
 10. **留言不限状态、内容非空**：登录用户即可发/看（业务方案「顶替私信」）；空内容 10004，终态邀约也允许留言（不改验收）。
 11. **报名允许在「招募中 + 待确认」两态**：状态机「招募中 →(报名) 待确认」只画首只报名；业务「已有 5 只报名 → 第 6 只失败」要求确认前多只报名，后续报名保持在待确认，满额（报名宠物数 = 上限）返回 50003。
 
@@ -151,7 +151,7 @@ UT 覆盖状态机与失败分支；E2E 用 MockMvc + H2（test profile）从 RE
 1. **契约对齐后端**：S01 骨架 `WalkVO`（`initiatorPet` 对象、`signedCount`）与 `walkApi`（`signup/checkin/message` 缺 `petId`、`list` 用 `PageResult`）为推测型，与后端实际 `WalkView`（`initiatorPetId`/`signupCount`、列表无分页、`signups/messages/checkedInPetIds` 仅详情填充）不一致。本轮按后端实际修正 api 与类型。
 2. **列表筛选前端做**：`GET /api/walks` 无筛选参数（`listWalks()` 返回全部，排除 OFFLINE），位置（city·district）与时间（今天/本周）筛选在客户端做。
 3. **城市/区域两级下拉**：region 字典为省/市/区三级，walk 表单只存 `city`+`district` 两字段；前端「省份 fan-out → 城市」取城市列表 +「城市 → 区县」取区域列表，下发选中项 `name` 字符串（后端只存文本，不校验 region）。
-4. **时段坍缩为开始时刻**：后端仅单个 `dateTime`，前端「日期 + 开始时刻」拼成 `YYYY-MM-DDTHH:mm:00`；原型「15:00–16:00」区间仅展示，取开始时刻。
+4. **日期时段改为 datetime 选择器**：后端仅单个 `dateTime`；前端用 `el-date-picker`（type=datetime，value-format 对齐后端 `YYYY-MM-DDTHH:mm:ss`）单一字段选择日期 + 时刻，`disabledDate` 禁用今日之前（只允许今日及以后）；原型「15:00–16:00」区间取开始时刻。
 5. **参与宠物 = 发起宠物（单只狗）**：后端 `initiatorPetId` 单列（Story 决策 3），前端不实现「可带多只狗」多选，「发起宠物（仅狗）」即参与宠物；非狗无发起入口。
 6. **地图选点占位**：技术方案「本期只存文本」，前端只做文本输入 + 「地图选点」按钮提示，不接地图 SDK。
 7. **签到窗口前端提示**：闭区间 `[dateTime-1h, dateTime+1h]`（Story 决策 7），点签到先客户端判窗口外 → 提示「不在签到窗口内」（50004 文案），窗口内再调 API（后端兜底 50007 非参与者）。
