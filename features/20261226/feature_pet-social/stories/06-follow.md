@@ -75,6 +75,12 @@ type: user-story
 | 重复关注幂等：PENDING/FOLLOWING 原样返回且不重复通知；REJECTED 后再次关注重新生效 | AI | 唯一约束 `(follower,following)` 只允许一行；符合「已拒绝的申请可再次发起」 |
 | 自关注（follower==following）拒绝 10004 | AI | 无意义关系，作领域不变量 |
 | 通知 ref：FOLLOWED→`PET`/followerPetId，FOLLOW_REQUEST→`FOLLOW_REQUEST`/followId；同意/拒绝不另发通知 | AI | NotificationType 无「已同意/已拒绝」类型，按 AC6 只在产生时通知 |
+| 前端关注状态无专用查询端点：已关注 = 目标 ∈ `GET /pets/{currentPetId}/following`；已申请（PENDING）= 关注 POST 返回 `status=PENDING` 会话内持有 | AI | 后端无「当前宠物对目标宠物的关注状态」读接口；刷新后 PENDING 回落「关注」，再点关注幂等（后端返回既有 PENDING、不重复通知），安全重入「已申请」 |
+| 「关注未通过」前端不接线（后端缺口） | AI | 后端拒绝不另发通知、无出站关注请求查询端点、POST /follow 永不返回 REJECTED，请求方无法得知被拒；不伪造前端状态 |
+| 关注被拉黑沿用后端 40001 文案「无法互动该宠物」，不做「无法关注该宠物」专属覆盖 | AI | 技术方案 40001 message 即「无法互动该宠物」，S03 已实现且 e2e 断言；覆盖会改 S03 已批准验收，属破坏性 |
+| 无当前宠物点「关注」提示「请先在「我的」里选择当前宠物」；mock 给 user 补宠物「球球」并让 block.spec「拉黑后关注被 40001 拦截」用例先设当前宠物 | AI | 关注为宠物级、后端要求 follower `petId`；S03 该用例验收（40001 拦关注）不变，仅补足 setup |
+| 需审核目标申请后「已申请」为禁用态展示；撤回未处理请求本轮不做 | AI | 界面操作未规定「已申请」点击行为，主范围仅「已关注=取消」；后端 DELETE 已覆盖撤回，留待需要时接 |
+| 我的关注/粉丝计数按当前宠物拉 `following`/`followers` 列表长度展示；无当前宠物不显示计数 | AI | 后端无计数端点，列表长度即计数；计数为展示增强，不引入新端点 |
 
 ## 自检
 

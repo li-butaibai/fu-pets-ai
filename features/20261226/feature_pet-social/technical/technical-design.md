@@ -19,7 +19,7 @@ flowchart TB
     end
 
     subgraph Social["后端 fu-pets-backend · social 限界上下文"]
-        PRES[presentation · Controller + DTO + WalkExpiryScheduler 定时任务]
+        PRES[presentation · controller + dto(request/response) + mapper + WalkExpiryScheduler 定时任务]
         APP[application · 按 module 分包 · UseCase + port.in/out]
         DOM[domain · 按 module 分包 · 聚合 + 领域服务]
         INFRA[infrastructure · 按 module 分包 · JPA + 未来 Feign/MQ]
@@ -291,7 +291,7 @@ classDiagram
 
 ## 模块化设计
 
-后端在 `com.fu.pets.social` 单一限界上下文内采用 layer-first + presentation 结构：所有 Controller / DTO 平铺在 `presentation`，`application` / `domain` / `infrastructure` 按 module（子域）分包；子域间只通过 application 端口（接口）交互，不跨子域直连对方的持久化。共享内核 `common` 只放枚举 / 错误码 / 图片上传，不放业务逻辑。
+后端在 `com.fu.pets.social` 单一限界上下文内采用 layer-first + presentation 结构：`presentation` 内部再细分 `controller` / `dto`（`dto.request` / `dto.response`）/ `mapper` 三层，`application` / `domain` / `infrastructure` 按 module（子域）分包；子域间只通过 application 端口（接口）交互，不跨子域直连对方的持久化。共享内核 `common` 只放枚举 / 错误码 / 图片上传，不放业务逻辑。
 
 ### 子域与包结构
 
@@ -316,7 +316,12 @@ com.fu.pets.social
 ├── identity/         # 账号鉴权上下文（feature-first 六边形：adapter.in / adapter.out / application / domain）
 ├── todo/             # 示例（feature-first 六边形）
 ├── file/             # 文件上传（feature-first 六边形）
-├── presentation/     # 所有 Controller + Request/Response DTO 平铺；walk 的 WalkExpiryScheduler 也在此（入站触发）
+├── presentation/     # 入站适配器：controller / dto / mapper 三层
+│   ├── controller/   #   全部 Controller + WalkExpiryScheduler（入站触发）
+│   ├── dto/
+│   │   ├── request/  #   全部 *Request
+│   │   └── response/ #   全部 *Response
+│   └── mapper/       #   domain 模型 → DTO 映射器（按资源一至多个）
 ├── application/      # 按 module 分包：pet/post/follow/hall/walk/moderation/notification/breed/admin
 │   └── <module>/     #   service（用例实现）+ port/in（用例接口）+ port/out（仓储/跨子域端口）
 ├── domain/           # 按 module 分包（同上）：聚合/实体/值对象/领域服务

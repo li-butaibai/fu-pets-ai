@@ -90,6 +90,16 @@ type: user-story
 | 通知 refType=`WALK`、refId=邀约 id；取消通知全部报名者归属账号（去重） | AI | 复用 S04 端口语义 |
 | 签到窗口闭区间 `[date_time-1h, date_time+1h]`；定时推进走领域方法 + `advanceTimedStates(now)` 每分钟调度 | AI | 技术方案「±1h」与业务示例「15:00 窗口 14:00–16:00」一致；`@EnableScheduling` 不干扰 test |
 | 发起不校验 dateTime 必须在未来；留言不限状态、空内容 10004 | AI | 便于测试构造过期/爽约候选；业务方案「留言顶替私信」 |
+| 前端契约对齐后端 WalkView | AI | S01 骨架 WalkVO（initiatorPet 对象、signedCount）与 walkApi（signup/checkin/message 缺 petId、list 用 PageResult）为推测型；按后端实际（initiatorPetId/signupCount、列表无分页、signups/messages/checkedInPetIds 仅详情填充）修正 api 与类型 |
+| 列表「位置 + 时间」筛选在前端做 | AI | GET /api/walks 无筛选参数（listWalks() 返回全部并排除 OFFLINE），按 city·district 与今天/本周做客户端过滤 |
+| 城市/区域两级下拉 | AI | region 字典为省/市/区三级而 walk 只存 city+district 两字段；前端「省份 fan-out → 城市」+「城市 → 区县」，下发选中 name 字符串（后端只存文本不校验 region） |
+| 时段坍缩为开始时刻 | AI | 后端仅单个 dateTime；前端「日期 + 开始时刻」拼 YYYY-MM-DDTHH:mm:00，原型「15:00–16:00」取开始时刻 |
+| 参与宠物 = 发起宠物（单只狗） | AI | 后端 initiatorPetId 单列（本表决策 3），前端不实现「可带多只狗」多选，发起宠物（仅狗）即参与宠物；非狗无发起入口 |
+| 地图选点占位 | AI | 技术方案「本期只存文本」；前端只做文本输入 +「地图选点」按钮提示，不接地图 SDK |
+| 签到窗口前端提示 | AI | 闭区间 [dateTime-1h, dateTime+1h]；点签到先客户端判窗口外 → 提示「不在签到窗口内」（50004 文案），窗口内再调 API（后端兜底 50007 非参与者） |
+| 详情页扩为全生命周期 | AI | 任务列「报名/签到/举报 + 留言」，另加发起人确认报名（AC3）与参与者撤回/发起人取消（AC5）按钮与报名列表，使 AC 全链路可用，均不改验收 |
+| 举报走 S01 moderationApi.report（targetType=WALK） | AI | 详情「举报」按钮弹输入框填 reason 提交；S10 再做通用举报组件，本 Story 只做 walk 详情入口 |
+| 详情/列表宠物展示用 petApi.get 解析 petId | AI | 后端只回 petId（非对象），同 S05/S07 解析作者模式 |
 
 ## 自检
 
