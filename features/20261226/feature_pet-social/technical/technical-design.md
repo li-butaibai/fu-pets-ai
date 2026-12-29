@@ -40,6 +40,7 @@ flowchart TB
 
 - 前端与后端通过统一响应信封通信；后端 social 上下文内部走 layer-first 分层（presentation → application → domain，出站经 infrastructure 访问 MySQL / identity / 对象存储），领域层只依赖自身。定时任务（约遛过期/爽约扫描）作为入站触发归入 presentation。
 - 子域划分与依赖见「模块化设计」；领域对象见「领域模型」；鉴权沿用 identity。
+- 根包为 `com.fu.pets.social`（主类 `FuPetsBackendApplication` 位于该包，Spring Boot 组件扫描覆盖其下全部子包）；`config`（Security/OpenAPI/Web 配置）、`identity`（账号鉴权上下文，内部 feature-first 六边形 adapter.in/out 结构不动）、`todo`（示例，内部结构不动）、`file`（文件上传）均收在 `com.fu.pets.social` 之下；social 自身的 layer-first 层（presentation/application/domain/infrastructure/common）不变。
 
 ## API
 
@@ -310,6 +311,11 @@ classDiagram
 
 ```text
 com.fu.pets.social
+├── FuPetsBackendApplication   # 主类（组件扫描根）
+├── config/           # SecurityConfig / OpenApiConfig / WebConfig
+├── identity/         # 账号鉴权上下文（feature-first 六边形：adapter.in / adapter.out / application / domain）
+├── todo/             # 示例（feature-first 六边形）
+├── file/             # 文件上传（feature-first 六边形）
 ├── presentation/     # 所有 Controller + Request/Response DTO 平铺；walk 的 WalkExpiryScheduler 也在此（入站触发）
 ├── application/      # 按 module 分包：pet/post/follow/hall/walk/moderation/notification/breed/admin
 │   └── <module>/     #   service（用例实现）+ port/in（用例接口）+ port/out（仓储/跨子域端口）
