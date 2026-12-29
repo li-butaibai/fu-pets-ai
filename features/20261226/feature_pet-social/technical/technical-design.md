@@ -62,7 +62,7 @@ flowchart TB
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/posts` | 发布图文动态（可见性三档） |
-| GET | `/posts/{id}` | 动态详情 |
+| GET | `/posts/{id}` | 动态详情（可选 `?petId=` 回填 liked/followed） |
 | DELETE | `/posts/{id}` | 删除动态（仅作者） |
 | POST | `/posts/{id}/like` | 点赞（幂等，再点取消） |
 | POST | `/posts/{id}/comments` | 评论 |
@@ -85,11 +85,13 @@ flowchart TB
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/channels` | 频道列表（推荐/关注固定 + 宠物类型频道 + 订阅态） |
-| GET | `/feed/recommend` | 推荐频道信息流（兴趣打分 + 多样性重排） |
-| GET | `/feed/follow` | 关注频道信息流（当前宠物关注的宠物动态） |
-| GET | `/feed/channel/{species}` | 宠物类型频道信息流 |
+| GET | `/feed/recommend` | 推荐频道信息流（兴趣打分 + 多样性重排；可选 `?petId=` 回填 liked/followed） |
+| GET | `/feed/follow` | 关注频道信息流（当前宠物关注的宠物动态，`?petId=` 必填并校验归属） |
+| GET | `/feed/channel/{species}` | 宠物类型频道信息流（可选 `?petId=` 回填 liked/followed） |
 | POST | `/channel-subscriptions/{species}` | 订阅宠物类型频道 |
 | DELETE | `/channel-subscriptions/{species}` | 取消订阅 |
+
+信息流与动态详情的返回项（PostResponse）含两个布尔字段：`liked`（当前宠物是否已赞该动态）、`followed`（当前宠物是否已关注作者宠物）。「当前宠物」由前端以查询参数 `petId` 传入；未传 `petId` 时两者返回 `false`。
 
 ### 约遛
 
